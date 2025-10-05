@@ -1,0 +1,107 @@
+.login-container {
+  max-width: 400px;
+}
+import React, { useState } from 'react';
+import axios from 'axios';
+import './RegistrationForm.css';
+import { useNavigate } from 'react-router-dom';
+
+const courses = [
+  { name: 'Diploma in Information Technology', modules: ['Programming 1','Database Systems','Networking'] },
+  { name: 'Diploma in Business Information Technology', modules: ['E-Commerce','Accounting Systems','Business Analysis'] },
+  { name: 'BSc Degree in Business Information Technology', modules: ['Project Management','Data Analytics','Enterprise Systems'] },
+];
+
+export default function RegistrationForm(){
+  const [form, setForm] = useState({ name:'', email:'', password:'', course:'', bank:'', sponsorship:'self', selectedModules:[] });
+  const navigate = useNavigate();
+
+  const onChange = (e)=> setForm({...form, [e.target.name]: e.target.value});
+
+  const toggleModule = (m)=>{
+    setForm(prev=>{
+      const exists = prev.selectedModules.includes(m);
+      const selected = exists ? prev.selectedModules.filter(x=>x!==m) : [...prev.selectedModules, m];
+      return {...prev, selectedModules: selected};
+    });
+  };
+
+  const submit = async (e)=>{
+    e.preventDefault();
+    try {
+      await axios.post('/api/auth/register', form);
+      alert('Registered successfully');
+      navigate('/login');
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Registration failed');
+    }
+  };
+
+  const currentCourse = courses.find(c=>c.name===form.course);
+
+  return (
+    <div className="container mt-5 pt-5">
+      <div className="row justify-content-center">
+        <div className="col-md-8">
+          <div className="card">
+            <div className="card-body">
+              <h4>Student Registration</h4>
+              <form onSubmit={submit}>
+                <div className="mb-3">
+                  <label className="form-label">Full name</label>
+                  <input className="form-control" name="name" value={form.name} onChange={onChange} required />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Email</label>
+                  <input type="email" className="form-control" name="email" value={form.email} onChange={onChange} required />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label">Password</label>
+                  <input type="password" className="form-control" name="password" value={form.password} onChange={onChange} required />
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label">Course</label>
+                  <select className="form-select" name="course" value={form.course} onChange={onChange} required>
+                    <option value="">Pick a course</option>
+                    {courses.map(c=> <option key={c.name} value={c.name}>{c.name}</option>)}
+                  </select>
+                </div>
+
+                {currentCourse && (
+                  <div className="mb-3">
+                    <label className="form-label">Select Modules</label>
+                    <div>
+                      {currentCourse.modules.map(m=> (
+                        <div className="form-check" key={m}>
+                          <input className="form-check-input" type="checkbox" id={m} checked={form.selectedModules.includes(m)} onChange={()=>toggleModule(m)} />
+                          <label className="form-check-label" htmlFor={m}>{m}</label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mb-3">
+                  <label className="form-label">Bank</label>
+                  <input className="form-control" name="bank" value={form.bank} onChange={onChange} />
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label">Sponsorship</label>
+                  <select className="form-select" name="sponsorship" value={form.sponsorship} onChange={onChange}>
+                    <option value="self">Self Sponsored</option>
+                    <option value="sponsored">Sponsored</option>
+                  </select>
+                </div>
+
+                <button className="btn btn-primary">Register</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

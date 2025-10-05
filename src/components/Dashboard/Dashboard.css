@@ -1,0 +1,8 @@
+.dashboard-container {
+  padding: 20px;
+}
+.stats-section {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
